@@ -4,7 +4,7 @@
 결과를 **FastAPI + HTML/CSS/JS 대시보드**로 만드는 프로젝트 교안과 예제 코드입니다.
 
 - **배포된 대시보드: https://seoul-cafe-analysis.onrender.com** (무료 서버라 한동안 접속이 없으면 첫 화면이 뜨는 데 수십 초 걸립니다) · API 문서 [/docs](https://seoul-cafe-analysis.onrender.com/docs)
-- 교안: [서울커피상권분석_프로젝트교안.pdf](서울커피상권분석_프로젝트교안.pdf) (40쪽) · 원고 `guide/*.md`
+- 교안: [서울커피상권분석_프로젝트교안.pdf](서울커피상권분석_프로젝트교안.pdf) (66쪽) · 원고 `guide/*.md`
 - 분석: NumPy · pandas · seaborn (`analysis/`)
 - 서비스: FastAPI (`service/main.py`) + HTML/CSS/JS + Chart.js + Leaflet 지도 (`service/static/`)
 
@@ -13,7 +13,7 @@
 ## 빠르게 실행하기
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv            # Python 3.12 (배포 서버와 같은 버전)
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
@@ -32,11 +32,11 @@ uvicorn service.main:app --reload     # http://127.0.0.1:8000 , API 문서 /docs
 
 | 장 | 내용 |
 |---|---|
-| 0 | 프로젝트 안내 - 데이터, 준비, 일정 |
+| 0 | 프로젝트 안내 - 데이터로 알 수 있는 것·없는 것, 준비(Python 3.12), 일정 |
 | 1 | 데이터 받기 - Open API, requests, 1,000줄씩 나눠 받기 |
 | 2 | 데이터 정리 - pandas 열 이름, 병합, 0 나누기·빈 값 |
-| 3 | 탐색 분석 - 질문 6개, seaborn 그래프, 관계와 원인 |
-| 4 | 창업 추천 점수 - NumPy 정규화(clip), 가중치 |
+| 3 | 탐색 분석 - 질문 6개, seaborn 그래프, 관계와 원인, 사실을 인사이트로 바꾸기 |
+| 4 | 창업 추천 점수 - NumPy 정규화(clip), 가중치, 점수에서 인사이트 읽기 |
 | 5 | 분석 API - FastAPI, 쿼리 매개변수, 404/400 |
 | 6 | 대시보드 - fetch, Chart.js, 이벤트 |
 | 7 | 마무리 - 확장 아이디어, 발표, 점검표, 평가 기준 |
