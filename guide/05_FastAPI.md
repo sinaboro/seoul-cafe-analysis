@@ -27,7 +27,44 @@
 
 `gu` 를 비우면 서울 전체, `gu=마포구` 처럼 주면 그 자치구만 계산한다.
 
-## 5-3. 서버 코드
+## 5-3. 작은 서버부터 만들어 보기
+
+완성 코드는 길다. 먼저 **가장 작은 서버**를 직접 쳐 보고 어떻게 움직이는지 익히자. `service` 폴더에 `step1.py` 를 새로 만든다.
+
+```python
+# service/step1.py - 가장 작은 서버 (연습용)
+import pandas as pd
+from fastapi import FastAPI
+
+LAST = pd.read_csv("data/clean/커피_최근분기.csv")   # 서버가 켜질 때 한 번 읽는다
+app = FastAPI()                                      # 서버 만들기
+
+
+@app.get("/api/sales")                               # 이 주소로 요청이 오면 바로 아래 함수를 실행한다
+def sales(gu: str = "강남구"):                        # 주소의 ?gu=... 값이 gu 로 들어온다. 없으면 강남구
+    d = LAST[LAST["자치구"] == gu]                    # 그 자치구의 줄만
+    return {"자치구": gu, "매출_억원": round(d["매출액"].sum() / 100_000_000, 1)}   # 딕셔너리 → JSON 으로 나간다
+```
+
+```powershell
+uvicorn service.step1:app --reload
+```
+
+| 브라우저 주소창 | 나오는 것 |
+|---|---|
+| `http://127.0.0.1:8000/api/sales` | `{"자치구":"강남구","매출_억원":1119.5}` |
+| `http://127.0.0.1:8000/api/sales?gu=마포구` | `{"자치구":"마포구","매출_억원":637.1}` |
+| `http://127.0.0.1:8000/api/sales?gu=없는구` | `{"자치구":"없는구","매출_억원":0.0}` |
+
+마지막 줄이 문제다. **없는 자치구인데 오류 없이 0** 이 나온다. 보는 사람은 "매출이 0 원" 이라고 오해한다. 그래서 완성 코드의 `pick_gu()` 는 없는 자치구면 **404 오류**를 낸다.
+
+서버를 켜 둔 채 `"매출_억원"` 뒤에 `"점포수": int(d["점포수"].sum())` 을 더하고 저장해 보자. `--reload` 덕분에 서버가 저절로 다시 켜지고, 새로 고침하면 점포 수가 함께 나온다. 다 해 봤으면 **Ctrl + C** 로 끈다.
+
+## 5-4. 완성 서버 코드
+
+작은 서버와 **모양은 똑같고** 주소가 많아진 것이다. `①` ~ `⑤` 번호를 따라 읽는다.
+
+> **⑤ 지도 부분은 지금 건너뛴다.** `STORES`, `DONG_GEO`, `/api/stores`, `/api/dong-geo`, `/api/map` 은 9장에서 설명한다. 필요한 데이터가 들어 있어 지금 실행해도 문제없다.
 
 <!-- file: service/main.py -->
 
@@ -178,7 +215,7 @@ def map_scores(w_sales: float = 35, w_demand: float = 25, w_growth: float = 20, 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
 ```
 
-## 5-4. 실행과 시험
+## 5-5. 실행과 시험
 
 프로젝트 폴더(`seoul-cafe-analysis`)에서 실행한다. `service.main:app` 은 "service 폴더의 main.py 안의 app" 이라는 뜻이다.
 
@@ -197,12 +234,22 @@ uvicorn service.main:app --reload
 | `/api/trend?gu=없는구` | **404** `{"detail": "자치구 '없는구' 가 없습니다"}` |
 | `/api/score?w_sales=0&w_demand=0&w_growth=0&w_stable=0` | **400** 가중치 오류 |
 
-## 5-5. 코드에서 꼭 볼 곳
+## 5-6. 코드에서 꼭 볼 곳
 
 - **CSV 는 서버가 켜질 때 한 번만 읽는다.** 요청마다 읽으면 느리다. 데이터가 바뀌면 서버를 다시 켜면 된다 (`--reload` 는 코드가 바뀔 때 자동으로 다시 켠다).
 - **`sys.path.insert`** - `analysis/scoring.py` 를 가져오기 위해 그 폴더를 파이썬이 찾는 경로에 더했다. 분석과 서비스가 **같은 계산 함수**를 쓰므로, 4장의 결과와 화면의 결과가 항상 같다.
 - **`HTTPException`** - 잘못된 요청은 500(서버 오류)이 아니라 404·400 같은 알맞은 코드로 돌려준다. 화면(JS)은 이 코드를 보고 안내 문구를 띄운다.
 - **`app.mount("/", StaticFiles(...))`** 는 맨 마지막에 둔다. 먼저 두면 `/api/...` 주소까지 정적 파일로 찾으려 해서 API 가 가려진다.
+
+## 여기까지 됐나요?
+
+| 확인할 것 | 이렇게 나오면 맞아요 | 다르면 |
+|---|---|---|
+| 서버 터미널 | `Application startup complete.` | 오류 맨 아래 줄. 다른 서버가 켜져 있으면 끈다 (부록 C) |
+| `/api/summary` | 매출 `7788.4`, 점포 `27320` | 02 를 다시 실행하고 서버를 껐다 켠다 |
+| `/api/trend?gu=없는구` | 404 와 안내 문장 | `pick_gu` 를 거치는지 본다 |
+| `/docs` | `/api/…` 주소 8개가 보인다 | `app.mount` 가 맨 아래에 있는지 |
+| 말로 설명하기 | `@app.get("/api/gu")` 가 하는 일을 말할 수 있다 | 5-3 의 작은 서버를 다시 본다 |
 
 ## 직접 해 보기
 

@@ -4,7 +4,7 @@
 결과를 **FastAPI + HTML/CSS/JS 대시보드**로 만드는 프로젝트 교안과 예제 코드입니다.
 
 - **배포된 대시보드: https://seoul-cafe-analysis.onrender.com** (무료 서버라 한동안 접속이 없으면 첫 화면이 뜨는 데 수십 초 걸립니다) · API 문서 [/docs](https://seoul-cafe-analysis.onrender.com/docs)
-- 교안: [서울커피상권분석_프로젝트교안.pdf](서울커피상권분석_프로젝트교안.pdf) (66쪽) · 원고 `guide/*.md`
+- 교안: [서울커피상권분석_프로젝트교안.pdf](서울커피상권분석_프로젝트교안.pdf) (85쪽) · 원고 `guide/*.md`
 - 분석: NumPy · pandas · seaborn (`analysis/`)
 - 서비스: FastAPI (`service/main.py`) + HTML/CSS/JS + Chart.js + Leaflet 지도 (`service/static/`)
 
@@ -32,7 +32,7 @@ uvicorn service.main:app --reload     # http://127.0.0.1:8000 , API 문서 /docs
 
 | 장 | 내용 |
 |---|---|
-| 0 | 프로젝트 안내 - 데이터로 알 수 있는 것·없는 것, 준비(Python 3.12), 일정 |
+| 0 | 프로젝트 안내 - 데이터로 알 수 있는 것·없는 것, 실력 확인, 준비(Python 3.12), 일정 |
 | 1 | 데이터 받기 - Open API, requests, 1,000줄씩 나눠 받기 |
 | 2 | 데이터 정리 - pandas 열 이름, 병합, 0 나누기·빈 값 |
 | 3 | 탐색 분석 - 질문 6개, seaborn 그래프, 관계와 원인, 사실을 인사이트로 바꾸기 |
@@ -40,8 +40,17 @@ uvicorn service.main:app --reload     # http://127.0.0.1:8000 , API 문서 /docs
 | 5 | 분석 API - FastAPI, 쿼리 매개변수, 404/400 |
 | 6 | 대시보드 - fetch, Chart.js, 이벤트 |
 | 7 | 마무리 - 확장 아이디어, 발표, 점검표, 평가 기준 |
-| 8 | 배포하기 - Render Blueprint, 자동 재배포, 자주 막히는 곳 |
+| 8 | 배포하기 - 내 GitHub 저장소에 올리기, Render Blueprint, 자동 재배포, 자주 막히는 곳 |
 | 9 | 지도 추가 - 커피숍 위치(인허가 API, pyproj 좌표 변환), 행정동 GeoJSON, Leaflet 색칠 지도 |
+| 부록 A | '직접 해 보기' 풀이 - 실행되는 풀이 파일은 `answers/` |
+| 부록 B · C | 용어 풀이 · 막혔을 때 보는 표와 마무리 점검 |
+
+## 혼자 공부하는 방법
+
+1. 교안 0장의 **시작 전 실력 확인** 다섯 문제를 풀어 본다.
+2. 초록색 **Code → Download ZIP** 으로 받아 압축을 풀고, 0-3 을 따라 설치한 뒤 완성본을 먼저 켜 본다. (git·GitHub 가입은 8장에서 한다)
+3. 하루 2시간, 15일 계획표(0-4)대로 나간다. 장 끝의 **여기까지 됐나요?** 표에 나온 값이 나오면 다음 장으로 간다.
+4. **직접 해 보기**는 20분쯤 스스로 해 본 뒤 부록 A 와 비교한다. 오류가 나면 부록 C 의 순서대로 풀어 본다.
 
 교안 PDF 다시 만들기: `python tools/build_guide.py` (그림: `python tools/make_figures.py`)
 
